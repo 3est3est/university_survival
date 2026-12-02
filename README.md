@@ -59,8 +59,8 @@ University-Survival-Roblox.rbxlx   The place (map + models)
 | `selene src` | Lint |
 | `stylua src` | Format |
 | `pesde install` | Install packages into `roblox_packages/` |
-| `pesde run sourcemap_generator` | Generate `sourcemap.json` for luau-lsp |
-| `rojo sourcemap -o sourcemap.json` | Same, without pesde |
+| `lune run .pesde/scripts/sourcemap_generator.luau > sourcemap.json` | Generate `sourcemap.json` (includes pesde packages) |
+| `rojo sourcemap -o sourcemap.json` | Same, but without pesde packages |
 
 ## Notes
 
