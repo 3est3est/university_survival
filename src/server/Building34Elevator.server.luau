@@ -251,6 +251,68 @@ local function setupDoor(instance: Instance)
 	end)
 end
 
+local function setupCurtain(instance: Instance)
+	if not instance:IsA("Model") then
+		return
+	end
+	local curtainModel = instance
+	local curtainL = curtainModel:FindFirstChild("Curtain_L") :: BasePart?
+	local curtainR = curtainModel:FindFirstChild("Curtain_R") :: BasePart?
+	local prompt = curtainModel:FindFirstChildWhichIsA("ProximityPrompt", true)
+	if not curtainL or not curtainR or not prompt then
+		return
+	end
+
+	local closedPosL = curtainL.Position
+	local closedPosR = curtainR.Position
+	local closedSizeL = curtainL.Size
+	local closedSizeR = curtainR.Size
+	local openPosL = (curtainL:GetAttribute("OpenPos") :: Vector3?) or closedPosL
+	local openPosR = (curtainR:GetAttribute("OpenPos") :: Vector3?) or closedPosR
+	local openSizeL = (curtainL:GetAttribute("OpenSize") :: Vector3?) or closedSizeL
+	local openSizeR = (curtainR:GetAttribute("OpenSize") :: Vector3?) or closedSizeR
+	local isMoving = false
+
+	prompt.Triggered:Connect(function()
+		if isMoving then
+			return
+		end
+		isMoving = true
+		local isOpen = (curtainModel:GetAttribute("IsOpen") :: boolean?) or false
+		local targetOpen = not isOpen
+		local duration = 0.35
+		local elapsed = 0
+
+		local sPosL = if isOpen then openPosL else closedPosL
+		local ePosL = if targetOpen then openPosL else closedPosL
+		local sPosR = if isOpen then openPosR else closedPosR
+		local ePosR = if targetOpen then openPosR else closedPosR
+
+		local sSzL = if isOpen then openSizeL else closedSizeL
+		local eSzL = if targetOpen then openSizeL else closedSizeL
+		local sSzR = if isOpen then openSizeR else closedSizeR
+		local eSzR = if targetOpen then openSizeR else closedSizeR
+
+		local conn: RBXScriptConnection
+		conn = RunService.Heartbeat:Connect(function(dt: number)
+			elapsed += dt
+			local alpha = math.clamp(elapsed / duration, 0, 1)
+			local eased = alpha * alpha * (3 - 2 * alpha)
+			curtainL.Position = sPosL:Lerp(ePosL, eased)
+			curtainR.Position = sPosR:Lerp(ePosR, eased)
+			curtainL.Size = sSzL:Lerp(eSzL, eased)
+			curtainR.Size = sSzR:Lerp(eSzR, eased)
+
+			if alpha >= 1 then
+				conn:Disconnect()
+				curtainModel:SetAttribute("IsOpen", targetOpen)
+				prompt.ActionText = if targetOpen then "ปิดผ้าม่าน (Close)" else "เปิดผ้าม่าน (Open)"
+				isMoving = false
+			end
+		end)
+	end)
+end
+
 for _, inst in ipairs(CollectionService:GetTagged("Building34Elevator")) do
 	setupElevator(inst)
 end
@@ -260,3 +322,8 @@ for _, inst in ipairs(CollectionService:GetTagged("Building34Door")) do
 	setupDoor(inst)
 end
 CollectionService:GetInstanceAddedSignal("Building34Door"):Connect(setupDoor)
+
+for _, inst in ipairs(CollectionService:GetTagged("Building34Curtain")) do
+	setupCurtain(inst)
+end
+CollectionService:GetInstanceAddedSignal("Building34Curtain"):Connect(setupCurtain)
