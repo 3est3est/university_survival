@@ -21,5 +21,6 @@
     "luau_packages/**",
     "lune_packages/**",
     ".pesde/**"
-  ]
+  ],
+  "luau-lsp.studioPlugin.enabled": true
 }
